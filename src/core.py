@@ -139,26 +139,17 @@ def post_tweet_scheduled(
 
 
 def _fill_schedule_datetime(page, dt: datetime):
-    """予約投稿ダイアログに日時を入力する。"""
-    # 月・日・年・時・分・AM/PM の各フィールドを順に操作
-    # X.com の UI は select 要素で月/日/年、input で時/分を提供している
-    selectors = {
-        "month": '[data-testid="month"]',
-        "day": '[data-testid="day"]',
-        "year": '[data-testid="year"]',
-        "hours": '[data-testid="hours"]',
-        "minutes": '[data-testid="minutes"]',
-        "amPm": '[data-testid="amPm"]',
-    }
-
-    page.locator(selectors["month"]).select_option(str(dt.month))
-    page.locator(selectors["day"]).select_option(str(dt.day))
-    page.locator(selectors["year"]).select_option(str(dt.year))
-
+    """予約投稿ダイアログに日時を入力する。
+    X.com の select 要素は data-testid が空のため、aria-labelledby で参照される
+    日本語ラベルテキストを使って特定する。
+    """
     hour_12 = dt.hour % 12 or 12
-    page.locator(selectors["hours"]).select_option(str(hour_12))
-    page.locator(selectors["minutes"]).select_option(f"{dt.minute:02d}")
-    page.locator(selectors["amPm"]).select_option("AM" if dt.hour < 12 else "PM")
+    page.get_by_label("月").select_option(str(dt.month))
+    page.get_by_label("日").select_option(str(dt.day))
+    page.get_by_label("年").select_option(str(dt.year))
+    page.get_by_label("時").select_option(str(hour_12))
+    page.get_by_label("分").select_option(f"{dt.minute:02d}")
+    page.get_by_label("午前/午後").select_option("午前" if dt.hour < 12 else "午後")
 
 
 def _parse_args():
